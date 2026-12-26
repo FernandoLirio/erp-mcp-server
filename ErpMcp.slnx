@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ErpMcp.Data/ErpMcp.Data.csproj" />
+    <Project Path="src/ErpMcp.Server/ErpMcp.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ErpMcp.Tests/ErpMcp.Tests.csproj" />
+  </Folder>
+</Solution>
