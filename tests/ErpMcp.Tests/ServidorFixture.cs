@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using DotNet.Testcontainers.Builders;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -76,10 +76,13 @@ public class ServidorFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     private static FilePath Destino(string nome) => FilePath.Of($"/docker-entrypoint-initdb.d/{nome}");
 
-    private static byte[] Script(string nome)
+    private static byte[] Script(string nome) => File.ReadAllBytes(Caminho("db", nome));
+
+    // Caminho a partir da raiz do repositório.
+    public static string Caminho(params string[] partes)
     {
         var pasta = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(pasta.FullName, "ErpMcp.slnx"))) pasta = pasta.Parent!;
-        return File.ReadAllBytes(Path.Combine(pasta.FullName, "db", nome));
+        return Path.Combine([pasta.FullName, .. partes]);
     }
 }

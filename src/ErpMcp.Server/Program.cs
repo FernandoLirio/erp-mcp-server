@@ -1,5 +1,6 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using ErpMcp.Data;
+using ErpMcp.Server.Demo;
 using ErpMcp.Server.Security;
 using ErpMcp.Server.Tools;
 using Npgsql;
@@ -31,12 +32,26 @@ builder.Services.AddMcpServer()
         }
         finally
         {
-            await auditoria.RegistrarAsync(contexto.Params?.Name ?? "?", contexto.Params?.Arguments,
+            await auditoria.RegistrarAsync("mcp", contexto.Params?.Name ?? "?", contexto.Params?.Arguments,
                 resultado, relogio.ElapsedMilliseconds);
         }
     }));
 
+// Desligada por padrão: a página não pede login, então só serve para dados fictícios.
+var demoAtiva = builder.Configuration.GetValue("Demo:Ativa", false);
+if (demoAtiva) builder.Services.AddDemo(builder.Configuration);
+
 var app = builder.Build();
-app.UseMiddleware<TokenMiddleware>();
+if (demoAtiva) app.UsePaginaDemo();
+
+// Tudo o que não é da página de demonstração exige token.
+app.UseWhen(http => !demoAtiva || !http.Request.Path.StartsWithSegments(DemoEndpoints.Prefixo),
+    protegido => protegido.UseMiddleware<TokenMiddleware>());
+
+if (demoAtiva)
+{
+    app.UseRateLimiter();
+    app.MapDemo();
+}
 app.MapMcp("/mcp");
 app.Run();
