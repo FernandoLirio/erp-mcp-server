@@ -17,6 +17,7 @@ builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithTools<FaturasTools>()
     .WithTools<ConsultasTools>()
+    .AddReforma(builder.Configuration)
     .WithRequestFilters(filtros => filtros.AddCallToolFilter(next => async (contexto, ct) =>
     {
         var auditoria = contexto.Services!.GetRequiredService<Auditoria>();

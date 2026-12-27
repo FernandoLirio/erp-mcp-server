@@ -50,12 +50,14 @@ public class ServidorFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ArquivoAuditoria => Path.Combine(_pasta, "logs", "auditoria.jsonl");
 
-    public Task<McpClient> ConectarAsync() => McpClient.CreateAsync(new HttpClientTransport(
+    public Task<McpClient> ConectarAsync() => ConectarAsync(CreateClient());
+
+    public static Task<McpClient> ConectarAsync(HttpClient http) => McpClient.CreateAsync(new HttpClientTransport(
         new HttpClientTransportOptions
         {
             Endpoint = new Uri("http://localhost/mcp"),
             AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = $"Bearer {Token}" }
-        }, CreateClient()));
+        }, http));
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
         .UseEnvironment("Testing")
