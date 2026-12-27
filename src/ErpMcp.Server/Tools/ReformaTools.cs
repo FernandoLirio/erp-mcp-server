@@ -13,7 +13,8 @@ public class ReformaTools(ReformaClient reforma)
         + "Devolve o texto, a citação e o link de cada trecho; cite o artigo ao responder. "
         + "Trechos com ehLei=false são explicações da Fazenda anteriores à lei final: a lei tem prioridade.")]
     public async Task<List<TrechoLei>> BuscarArtigo(
-        [Description("Tema ou número do artigo, sem dados de clientes. Ex.: \"crédito nas compras\" ou \"art. 47\".")] string pergunta,
+        [Description("Pergunta completa, com acentos e o nome do tributo, ou o número do artigo. Termos soltos trazem artigos errados. "
+            + "Não inclua dados de clientes. Ex.: \"Como funciona o crédito de IBS e CBS na compra de insumos?\" ou \"art. 47\".")] string pergunta,
         [Description("Quantos trechos trazer, de 1 a 10.")] int quantidade = 5,
         CancellationToken ct = default)
     {
