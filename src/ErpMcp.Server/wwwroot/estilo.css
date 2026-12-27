@@ -1,0 +1,141 @@
+@font-face {
+  font-family: Archivo;
+  src: url(fontes/archivo-latin-wdth-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root {
+  --fundo: #e3ebf1;
+  --folha: #ffffff;
+  --tinta: #123a5a;
+  --apagado: #4a6579;
+  --linha: #b9c9d5;
+  --fita: #ffe45c;
+  --alerta: #b3201b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 82rem;
+  padding: 1.25rem clamp(1rem, 4vw, 3rem) 3rem;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 400 1rem/1.5 Archivo, "Arial Narrow", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+header { display: flex; justify-content: space-between; gap: 1rem; }
+.loja { margin: 0; font-weight: 700; }
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  margin-top: clamp(2rem, 6vw, 4rem);
+}
+h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.intro { margin: .25rem 0 1.5rem; max-width: 56ch; color: var(--apagado); }
+
+.pergunta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem 1.5rem;
+  align-items: center;
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--linha);
+}
+.frase {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.7vw, 2.15rem);
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.frase input {
+  max-width: 100%;
+  padding: 0 .3rem;
+  border: 0;
+  border-bottom: 3px solid var(--tinta);
+  border-radius: 0;
+  background: var(--folha);
+  color: inherit;
+  font: inherit;
+  line-height: 1.3;
+}
+.frase input[type=number] { width: 5.6ch; appearance: textfield; text-align: center; }
+.frase input[type=number]::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.frase input[type=text] { width: 9.5ch; }
+.frase input[type=date] { font-size: .8em; }
+.pergunta > button {
+  padding: .65rem 1.2rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--tinta);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pergunta > button:hover { background: #0b2740; }
+.pergunta[aria-busy=true] > button { opacity: .6; }
+.dica { grid-column: 1 / -1; margin: 0; color: var(--apagado); }
+.dica button, td button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.resposta { grid-column: 1 / -1; min-width: 0; }
+.resposta:empty { display: none; }
+.resumo { margin: .25rem 0 .75rem; font-size: 1.125rem; max-width: 62ch; }
+.erro { margin: .25rem 0; color: var(--alerta); font-weight: 600; }
+.rolagem { max-height: 24rem; overflow: auto; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .5rem .9rem; text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--folha); color: var(--apagado); font-weight: 500; box-shadow: 0 1px var(--linha); }
+tbody tr + tr td { border-top: 1px solid var(--fundo); }
+.num { text-align: right; }
+.baixo { color: var(--alerta); font-weight: 700; }
+
+/* A fita do caixa: cada chamada é impressa nela. */
+.fita {
+  position: sticky;
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
+  padding: 1.5rem 1.25rem 2.25rem;
+  background: var(--fita);
+  font-stretch: 75%;
+  mask: linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / 16px 8px repeat-x;
+}
+.fita h2, footer h2 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.fita > p { margin: .25rem 0 1rem; }
+#registros { margin: 0; padding: 0; list-style: none; }
+#registros li { padding: .7rem 0; border-top: 1px dashed var(--tinta); overflow-wrap: anywhere; }
+#registros li.novo { animation: imprimir .35s steps(6); }
+#registros strong, #registros span { display: block; }
+#registros .pe { display: flex; justify-content: space-between; }
+#registros .falhou { color: #8f1511; font-weight: 700; }
+@keyframes imprimir { from { clip-path: inset(0 0 100% 0); } }
+
+footer { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--linha); }
+footer ul { margin: .5rem 0 0; padding-left: 1.1rem; max-width: 70ch; }
+
+@media (max-width: 60rem) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .fita { position: static; max-height: 28rem; }
+}
+@media (max-width: 34rem) {
+  .pergunta { grid-template-columns: minmax(0, 1fr); }
+  .pergunta > button { justify-self: start; }
+  th, td { padding: .5rem .6rem; }
+}
+@media (prefers-reduced-motion: reduce) { #registros li.novo { animation: none; } }

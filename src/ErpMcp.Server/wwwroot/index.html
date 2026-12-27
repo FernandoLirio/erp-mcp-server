@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pergunte ao ERP</title>
+<meta name="description" content="Demonstração de um servidor MCP em C#/.NET que consulta um ERP com segurança e auditoria.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffe45c' d='M2 1h12v14l-2-1.5-2 1.5-2-1.5L6 15l-2-1.5L2 15z'/%3E%3Cpath stroke='%23123a5a' d='M5 5h6M5 8h6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="loja" id="loja">Loja Exemplo</p>
+  <a href="https://github.com/FernandoLirio/erp-mcp-server">Código no GitHub</a>
+</header>
+
+<main>
+  <section class="conversa" aria-labelledby="titulo">
+    <h1 id="titulo">Pergunte ao ERP</h1>
+    <p class="intro">Troque os campos e consulte. São as mesmas ferramentas que um agente de IA usa neste servidor, com dados fictícios.</p>
+
+    <form class="pergunta" data-ferramenta="faturas_vencidas">
+      <p class="frase">Quem está devendo há mais de
+        <input name="diasMinimos" type="number" min="0" max="3650" value="30" required aria-label="Dias de atraso"> dias?</p>
+      <button>Consultar</button>
+      <div class="resposta" aria-live="polite"></div>
+    </form>
+
+    <form class="pergunta" data-ferramenta="consultar_pedido">
+      <p class="frase">O que tem no pedido
+        <input name="pedidoId" type="number" min="1" max="2147483647" value="12" required aria-label="Número do pedido">?</p>
+      <button>Consultar</button>
+      <div class="resposta" aria-live="polite"></div>
+    </form>
+
+    <form class="pergunta" data-ferramenta="estoque_produto">
+      <p class="frase">Quanto temos de
+        <input name="busca" type="text" maxlength="100" value="Produto 1" required aria-label="SKU ou nome do produto"> em estoque?</p>
+      <button>Consultar</button>
+      <p class="dica">Tente também <button type="button" data-busca="SKU-011">SKU-011</button> ou um ataque de SQL: <button type="button" data-busca="' OR 1=1 --">' OR 1=1 --</button></p>
+      <div class="resposta" aria-live="polite"></div>
+    </form>
+
+    <form class="pergunta" data-ferramenta="resumo_vendas_periodo">
+      <p class="frase">Quanto vendemos de
+        <input name="inicio" type="date" required aria-label="Primeiro dia"> a
+        <input name="fim" type="date" required aria-label="Último dia">?</p>
+      <button>Consultar</button>
+      <div class="resposta" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <aside aria-labelledby="titulo-fita">
+    <div class="fita">
+      <h2 id="titulo-fita">Auditoria</h2>
+      <p>O servidor registra cada chamada. Aqui aparecem só as suas.</p>
+      <ol id="registros"></ol>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <h2>O que protege os dados</h2>
+  <ul>
+    <li>O usuário do banco só tem permissão de leitura.</li>
+    <li>O que você digita vai como parâmetro e nunca vira parte do SQL.</li>
+    <li>Agentes de IA só entram com token. Esta página tem um limite de consultas por minuto.</li>
+  </ul>
+</footer>
+</body>
+</html>
