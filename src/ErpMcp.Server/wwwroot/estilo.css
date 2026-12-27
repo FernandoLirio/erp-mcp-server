@@ -67,7 +67,9 @@ h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
 .frase input[type=number] { width: 5.6ch; appearance: textfield; text-align: center; }
 .frase input[type=number]::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .frase input[type=text] { width: 9.5ch; }
+.frase input.longa { display: block; width: 100%; margin-top: .4rem; font-size: .68em; line-height: 1.7; }
 .frase input[type=date] { font-size: .8em; }
+.pergunta[hidden] { display: none; }
 .pergunta > button {
   padding: .65rem 1.2rem;
   border: 0;
@@ -103,6 +105,15 @@ th { position: sticky; top: 0; background: var(--folha); color: var(--apagado); 
 tbody tr + tr td { border-top: 1px solid var(--fundo); }
 .num { text-align: right; }
 .baixo { color: var(--alerta); font-weight: 700; }
+
+.artigo { margin-top: .75rem; padding: .9rem 1.1rem; background: var(--folha); }
+.artigo h3 { margin: 0 0 .25rem; font-size: 1.05rem; font-weight: 700; }
+.artigo .aviso { margin: 0 0 .4rem; color: var(--apagado); }
+.artigo p.texto { margin: 0; max-width: 70ch; white-space: pre-line; }
+.artigo summary { max-width: 70ch; cursor: pointer; }
+.artigo summary::after { content: " Ler o trecho inteiro"; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.artigo details[open] summary .texto { display: none; }
+.artigo details[open] summary::after { content: "Recolher"; }
 
 /* A fita do caixa: cada chamada é impressa nela. */
 .fita {

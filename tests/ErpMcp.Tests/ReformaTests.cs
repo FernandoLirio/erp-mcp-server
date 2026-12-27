@@ -4,6 +4,7 @@ using System.Text.Json;
 using ErpMcp.Server.Reforma;
 using ErpMcp.Server.Tools;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -73,13 +74,44 @@ public class ReformaTests(ServidorFixture servidor)
         Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddMcpServer().AddReforma(config));
     }
 
-    private async Task<CallToolResult> ChamarAsync(ChatbotDeMentira chatbot)
+    [Fact]
+    public async Task Pagina_busca_pelo_servidor_sem_entregar_a_chave_ao_navegador()
     {
-        using var ligado = servidor.WithWebHostBuilder(b => b
+        var chatbot = new ChatbotDeMentira(HttpStatusCode.OK, UmTrecho);
+        using var ligado = Ligar(chatbot, demo: true);
+        using var http = ligado.CreateClient();
+
+        Assert.Contains("\"reforma\":true", await http.GetStringAsync("/api/demo/loja"));
+        var resposta = await http.GetAsync("/api/demo/buscar_artigo?pergunta=O%20que%20diz%20o%20art.%2047%3F");
+        var texto = await resposta.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.Contains("LC 214/2025, art. 47", texto);
+        Assert.Equal(Chave, chatbot.ChaveRecebida);
+        foreach (var caminho in new[] { "/", "/demo.js", "/api/demo/loja" })
+            texto += await http.GetStringAsync(caminho);
+        Assert.DoesNotContain(Chave, texto + resposta.Headers);
+        Assert.DoesNotContain("chatbot.exemplo", texto);
+
+        // Limite próprio, menor que o das outras consultas.
+        Assert.Equal(HttpStatusCode.TooManyRequests,
+            (await http.GetAsync("/api/demo/buscar_artigo?pergunta=split%20payment")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync("/api/demo/estoque_produto?busca=cha")).StatusCode);
+    }
+
+    private WebApplicationFactory<Program> Ligar(ChatbotDeMentira chatbot, bool demo = false) =>
+        servidor.WithWebHostBuilder(b => b
+            .UseWebRoot(ServidorFixture.Caminho("src", "ErpMcp.Server", "wwwroot"))
+            .UseSetting("Demo:Ativa", demo.ToString())
+            .UseSetting("Demo:BuscasReformaPorMinuto", "1")
             .UseSetting("Reforma:Url", "https://chatbot.exemplo")
             .UseSetting("Reforma:Chave", Chave)
             .ConfigureTestServices(s => s.AddHttpClient<ReformaClient>()
                 .ConfigurePrimaryHttpMessageHandler(() => chatbot)));
+
+    private async Task<CallToolResult> ChamarAsync(ChatbotDeMentira chatbot)
+    {
+        using var ligado = Ligar(chatbot);
         await using var cliente = await ServidorFixture.ConectarAsync(ligado.CreateClient());
         return await cliente.CallToolAsync("buscar_artigo",
             new Dictionary<string, object?> { ["pergunta"] = "crédito nas compras", ["quantidade"] = 2 });

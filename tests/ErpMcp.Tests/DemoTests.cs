@@ -24,6 +24,7 @@ public class DemoTests(ServidorFixture servidor)
         Assert.Contains("Pergunte ao ERP", await http.GetStringAsync("/"));
         Assert.Equal(HttpStatusCode.Unauthorized, (await http.PostAsync("/mcp", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync("/outra")).StatusCode);
+        Assert.Contains("\"reforma\":false", await http.GetStringAsync("/api/demo/loja")); // sem Reforma:Url
     }
 
     [Fact]

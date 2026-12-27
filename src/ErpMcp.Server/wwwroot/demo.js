@@ -19,6 +19,19 @@ function tabela(colunas, linhas) {
 
 const resumo = texto => el("p", { className: "resumo" }, texto);
 
+function artigo({ citacao, link, ehLei, texto }) {
+  // As linhas "[Referências: ...]" só servem para a busca do chatbot.
+  const corpo = texto.split("\n").filter(l => !l.startsWith("[Referências:")).join("\n").trim();
+  const inicio = corpo.length > 320 ? `${corpo.slice(0, corpo.lastIndexOf(" ", 280))}…` : corpo;
+  const seguro = /^https:\/\//.test(link ?? "");
+  return el("article", { className: "artigo" },
+    el("h3", {}, seguro ? el("a", { href: link, target: "_blank", rel: "noopener" }, citacao) : citacao),
+    ...(ehLei ? [] : [el("p", { className: "aviso" }, "Explicação do Ministério da Fazenda, anterior à lei final.")]),
+    inicio === corpo
+      ? el("p", { className: "texto" }, corpo)
+      : el("details", {}, el("summary", {}, el("span", { className: "texto" }, inicio)), el("p", { className: "texto" }, corpo)));
+}
+
 const botaoPedido = id => el("button", { type: "button", onclick: () => abrirPedido(id) }, `Pedido ${id}`);
 
 const respostas = {
@@ -88,6 +101,15 @@ const respostas = {
       ], r.maisVendidos),
     ];
   },
+
+  buscar_artigo(trechos) {
+    if (!trechos.length) return [resumo("Nenhum artigo encontrado. Tente escrever a pergunta completa.")];
+    const leiPrimeiro = [...trechos].sort((a, b) => b.ehLei - a.ehLei);
+    return [
+      resumo("Trechos mais próximos da pergunta, sem resposta escrita por IA. Não substituem um contador."),
+      ...leiPrimeiro.map(artigo),
+    ];
+  },
 };
 
 function imprimir(a) {
@@ -100,16 +122,22 @@ function imprimir(a) {
       el("span", { className: a.resultado === "ok" ? "" : "falhou" }, `${a.resultado}, ${a.ms} ms`))));
 }
 
+// Só a consulta mais recente aparece: uma resposta atrasada não apaga a nova.
+let ultimaConsulta = 0;
+
 async function consultar(form) {
+  const vez = ++ultimaConsulta;
   const { ferramenta } = form.dataset;
   const argumentos = Object.fromEntries(new FormData(form));
   const mostrar = (...nos) => {
+    if (vez !== ultimaConsulta) return;
     document.querySelectorAll(".resposta").forEach(r => r.replaceChildren());
     form.querySelector(".resposta").replaceChildren(...nos);
   };
   const falhar = texto => mostrar(el("p", { className: "erro" }, texto));
 
   form.setAttribute("aria-busy", "true");
+  if (ferramenta === "buscar_artigo") mostrar(resumo("Procurando na lei. A primeira busca pode levar até um minuto."));
   try {
     const http = await fetch(`api/demo/${ferramenta}?${new URLSearchParams(argumentos)}`);
     if (http.status === 429) return falhar("Você chegou ao limite de consultas. Espere um minuto e tente de novo.");
@@ -139,8 +167,8 @@ for (const form of document.querySelectorAll(".pergunta"))
 
 for (const botao of document.querySelectorAll("[data-busca]"))
   botao.addEventListener("click", () => {
-    const form = formulario("estoque_produto");
-    form.elements.busca.value = botao.dataset.busca;
+    const form = botao.closest("form");
+    form.querySelector("input[type=text]").value = botao.dataset.busca;
     consultar(form);
   });
 
@@ -150,7 +178,8 @@ const vendas = formulario("resumo_vendas_periodo").elements;
 vendas.fim.value = isoLocal(hoje);
 vendas.inicio.value = isoLocal(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 30));
 
-fetch("api/demo/loja").then(r => r.json()).then(({ nome }) => {
+fetch("api/demo/loja").then(r => r.json()).then(({ nome, reforma }) => {
+  document.querySelector("#reforma").hidden = !reforma;
   document.querySelector("#loja").textContent = nome;
   document.title = `Pergunte ao ERP da ${nome}`;
 }).catch(() => {});

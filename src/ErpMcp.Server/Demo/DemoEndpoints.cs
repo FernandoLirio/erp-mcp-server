@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Threading.RateLimiting;
+using ErpMcp.Server.Reforma;
 using ErpMcp.Server.Security;
 using ErpMcp.Server.Tools;
 using ModelContextProtocol;
@@ -12,6 +13,7 @@ public static class DemoEndpoints
 {
     public const string Prefixo = "/api/demo";
     private const string Limite = "demo";
+    private const string LimiteReforma = "demo-reforma";
 
     public static void AddDemo(this IServiceCollection services, IConfiguration config)
     {
@@ -22,10 +24,15 @@ public static class DemoEndpoints
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            o.AddPolicy(Limite, http => RateLimitPartition.GetFixedWindowLimiter(
-                http.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
-                _ => new() { PermitLimit = porMinuto, Window = TimeSpan.FromMinutes(1) }));
+            o.AddPolicy(Limite, PorVisitante(porMinuto));
+            // Menor que o das outras: a cota diária do chatbot é uma só para todos os visitantes.
+            o.AddPolicy(LimiteReforma, PorVisitante(config.GetValue("Demo:BuscasReformaPorMinuto", 6)));
         });
+
+        static Func<HttpContext, RateLimitPartition<string>> PorVisitante(int limite) =>
+            http => RateLimitPartition.GetFixedWindowLimiter(
+                http.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+                _ => new() { PermitLimit = limite, Window = TimeSpan.FromMinutes(1) });
     }
 
     public static void UsePaginaDemo(this WebApplication app)
@@ -47,7 +54,17 @@ public static class DemoEndpoints
         var demo = app.MapGroup(Prefixo).RequireRateLimiting(Limite);
         var loja = app.Configuration["Loja:Nome"] ?? "Loja Exemplo";
 
-        demo.MapGet("/loja", () => new { nome = loja });
+        // Só existe com Reforma:Url configurada; a página esconde a pergunta quando não há.
+        var temReforma = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(ReformaClient));
+
+        demo.MapGet("/loja", () => new { nome = loja, reforma = temReforma });
+
+        // O navegador fala só com este servidor, que guarda a chave e chama o chatbot.
+        if (temReforma)
+            demo.MapGet("/buscar_artigo", (string pergunta, ReformaClient reforma, Auditoria a, CancellationToken ct) =>
+                ResponderAsync(a, "buscar_artigo", new { pergunta },
+                    () => new ReformaTools(reforma).BuscarArtigo(pergunta, quantidade: 3, ct)))
+                .RequireRateLimiting(LimiteReforma);
 
         demo.MapGet("/faturas_vencidas", (int diasMinimos, FaturasTools t, Auditoria a, CancellationToken ct) =>
             ResponderAsync(a, "faturas_vencidas", new { diasMinimos },
