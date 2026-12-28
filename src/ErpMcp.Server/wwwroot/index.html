@@ -5,76 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pergunte ao ERP</title>
 <meta name="description" content="Demonstração de um servidor MCP em C#/.NET que consulta um ERP com segurança e auditoria.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffe45c' d='M2 1h12v14l-2-1.5-2 1.5-2-1.5L6 15l-2-1.5L2 15z'/%3E%3Cpath stroke='%23123a5a' d='M5 5h6M5 8h6'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f3d3e'/%3E%3Cpath d='M8 9h16v11H15l-5 4v-4H8z' fill='%23f4b03e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilo.css">
 <script src="demo.js" defer></script>
 </head>
 <body>
-<header>
-  <p class="loja" id="loja">Loja Exemplo</p>
-  <a href="https://github.com/FernandoLirio/erp-mcp-server">Código no GitHub</a>
-</header>
+<div class="lateral">
+  <header>
+    <svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v17H15l-7 6v-6H4z"/></svg>
+    <div>
+      <h1>Pergunte ao ERP</h1>
+      <p id="loja">Loja Exemplo</p>
+    </div>
+  </header>
+
+  <nav aria-label="Perguntas">
+    <button type="button" data-abrir="faturas_vencidas" aria-current="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Faturas vencidas</button>
+    <button type="button" data-abrir="consultar_pedido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6"/></svg>Pedido</button>
+    <button type="button" data-abrir="estoque_produto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4.5L20 8v8.5L12 21l-8-4.5zM4 8l8 4.5L20 8M12 12.5V21"/></svg>Estoque</button>
+    <button type="button" data-abrir="resumo_vendas_periodo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg>Vendas</button>
+    <button type="button" data-abrir="buscar_artigo" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 4.5v13.5c3 0 6 .5 8 2 2-1.5 5-2 8-2V4.5c-3 0-6 .5-8 2zM12 6.5V20"/></svg>Reforma tributária</button>
+  </nav>
+
+  <p class="sobre">Um agente de IA faz estas mesmas consultas por um servidor MCP em C#/.NET. Os clientes e pedidos são fictícios.
+    <a href="https://github.com/FernandoLirio/erp-mcp-server">Ver o código no GitHub</a></p>
+</div>
 
 <main>
-  <section class="conversa" aria-labelledby="titulo">
-    <h1 id="titulo">Pergunte ao ERP</h1>
-    <p class="intro">Troque os campos e consulte. São as mesmas ferramentas que um agente de IA usa neste servidor, com dados fictícios.</p>
-
-    <form class="pergunta" data-ferramenta="faturas_vencidas">
+  <section class="consulta" data-ferramenta="faturas_vencidas" aria-label="Faturas vencidas">
+    <form>
       <p class="frase">Quem está devendo há mais de
         <input name="diasMinimos" type="number" min="0" max="3650" value="30" required aria-label="Dias de atraso"> dias?</p>
       <button>Consultar</button>
-      <div class="resposta" aria-live="polite"></div>
     </form>
+    <div class="resposta" aria-live="polite"></div>
+  </section>
 
-    <form class="pergunta" data-ferramenta="consultar_pedido">
+  <section class="consulta" data-ferramenta="consultar_pedido" aria-label="Pedido" hidden>
+    <form>
       <p class="frase">O que tem no pedido
         <input name="pedidoId" type="number" min="1" max="2147483647" value="12" required aria-label="Número do pedido">?</p>
       <button>Consultar</button>
-      <div class="resposta" aria-live="polite"></div>
     </form>
+    <div class="resposta" aria-live="polite"></div>
+  </section>
 
-    <form class="pergunta" data-ferramenta="estoque_produto">
+  <section class="consulta" data-ferramenta="estoque_produto" aria-label="Estoque" hidden>
+    <form>
       <p class="frase">Quanto temos de
         <input name="busca" type="text" maxlength="100" value="Produto 1" required aria-label="SKU ou nome do produto"> em estoque?</p>
       <button>Consultar</button>
       <p class="dica">Tente também <button type="button" data-busca="SKU-011">SKU-011</button> ou um ataque de SQL: <button type="button" data-busca="' OR 1=1 --">' OR 1=1 --</button></p>
-      <div class="resposta" aria-live="polite"></div>
     </form>
+    <div class="resposta" aria-live="polite"></div>
+  </section>
 
-    <form class="pergunta" data-ferramenta="resumo_vendas_periodo">
+  <section class="consulta" data-ferramenta="resumo_vendas_periodo" aria-label="Vendas" hidden>
+    <form>
       <p class="frase">Quanto vendemos de
         <input name="inicio" type="date" required aria-label="Primeiro dia"> a
         <input name="fim" type="date" required aria-label="Último dia">?</p>
       <button>Consultar</button>
-      <div class="resposta" aria-live="polite"></div>
     </form>
+    <div class="resposta" aria-live="polite"></div>
+  </section>
 
-    <form class="pergunta" id="reforma" data-ferramenta="buscar_artigo" hidden>
+  <section class="consulta" data-ferramenta="buscar_artigo" aria-label="Reforma tributária" hidden>
+    <form>
       <p class="frase">O que a lei da reforma tributária diz?
         <input name="pergunta" type="text" class="longa" minlength="3" maxlength="500" value="Como funciona o crédito de IBS e CBS na compra de insumos?" required aria-label="Pergunta sobre a reforma tributária"></p>
       <button>Consultar</button>
       <p class="dica">Tente também <button type="button" data-busca="O que é o split payment?">O que é o split payment?</button> ou <button type="button" data-busca="O que diz o art. 47?">O que diz o art. 47?</button></p>
-      <div class="resposta" aria-live="polite"></div>
     </form>
+    <div class="resposta" aria-live="polite"><p class="vazio">Consulte para ver os artigos da lei mais próximos da pergunta, com o link para o texto oficial.</p></div>
   </section>
-
-  <aside aria-labelledby="titulo-fita">
-    <div class="fita">
-      <h2 id="titulo-fita">Auditoria</h2>
-      <p>O servidor registra cada chamada. Aqui aparecem só as suas.</p>
-      <ol id="registros"></ol>
-    </div>
-  </aside>
 </main>
 
-<footer>
+<aside aria-labelledby="titulo-auditoria">
+  <h2 id="titulo-auditoria">Auditoria</h2>
+  <p>O servidor registra cada chamada. Aqui aparecem só as suas.</p>
+  <ol id="registros"></ol>
   <h2>O que protege os dados</h2>
-  <ul>
+  <ul class="protecoes">
     <li>O usuário do banco só tem permissão de leitura.</li>
     <li>O que você digita vai como parâmetro e nunca vira parte do SQL.</li>
-    <li>Agentes de IA só entram com token. Esta página tem um limite de consultas por minuto.</li>
+    <li>Agentes de IA só entram com token.</li>
   </ul>
-</footer>
+  <p class="sobre-celular">Os clientes e pedidos são fictícios. <a href="https://github.com/FernandoLirio/erp-mcp-server">Ver o código no GitHub</a></p>
+</aside>
 </body>
 </html>
